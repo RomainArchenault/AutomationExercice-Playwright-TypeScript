@@ -54,7 +54,7 @@ Exemple :
 - Les validations de succès/erreur doivent être décrites en méthodes explicites
 - Éviter les sélecteurs trop fragiles ou les assertions trop dépendantes du DOM interne
 
-### 6. Commentaires simples et efficaces
+### 6. C[text](about:blank#blocked)ommentaires simples et efficaces
 - Ajouter des commentaires courts, utiles et en français
 - Expliquer le but d’un bloc sans répéter le code
 - Préférer un commentaire clair à une explication trop longue

@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { test } from '../support/fixtures';
 
+
 test('test-initial - navigation principale', { retries: 2 }, async ({ consentPage, homePage, navigationPage }) => {
   // Ouvrir le site, fermer un éventuel consentement et confirmer la page d'accueil.
   await homePage.open();
