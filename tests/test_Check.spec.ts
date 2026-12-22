@@ -4,8 +4,8 @@ import { HomePage } from '../pages/home-page';
 import { bloquer_publicites } from '../support/ad-blocker';
 import { verifier_affichage } from '../utils/verifications';
 
-test.describe('TEST-EXAMPLE - chargement de la page d’accueil', () => {
-  test('TEST-EXAMPLE - chargement de la page d’accueil', async ({ page }) => {
+test.describe('Page d’accueil', () => {
+  test('@TEST-EXAMPLE.1 - chargement de la page d’accueil', async ({ page }) => {
     await bloquer_publicites(page);
     const consentPage = new ConsentPage(page);
     const homePage = new HomePage(page);

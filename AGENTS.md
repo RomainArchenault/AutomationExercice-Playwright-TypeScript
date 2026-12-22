@@ -56,7 +56,7 @@
 - Aucun `expect()` direct dans un test.
 - Aucun `click()`, `fill()`, `goto()` dans un test.
 - Commentaires d'étapes repris du scénario manuel (`// Étape 2 : ...`, `// → résultat attendu`).
-- Nom du test : `<ID> - <titre du scénario>` (ex. `DOLI-PRD-1 - Créer un produit en vente`).
+- Nom du test : `@<ID>.<numéro> - <titre du scénario>` (ex. `@TEST-1.1 - création d’un compte`). L’identifiant est porté par le tag et ne doit pas être répété dans le titre.
 - Pas de connexion dans un test : la session vient de `login.setup.ts`.
 
 ## Données
@@ -82,6 +82,10 @@
 ## Scripts utiles
 - `npx playwright test` : exécution directe de tous les tests Playwright.
 - `npx playwright test tests/produit.spec.ts --project=chromium` : ciblage d'un fichier et d'un navigateur.
+- Chaque test commence par un tag au format `@<ID>.<numéro>`, par exemple `@TEST-1.1`. Le numéro s'incrémente pour chaque cas de test du même fichier. Ne répète pas l'identifiant du tag dans le titre.
+- `npx playwright test --grep '@TEST-1.1'` : exécution du test portant ce tag.
+- `npx playwright test --grep '@TEST-1.1|@TEST-1.2'` : exécution des tests portant l'un ou l'autre de ces tags (`|` signifie « ou » dans l'expression régulière).
+- Pour combiner un tag avec un fichier ou un navigateur, ajouter par exemple `tests/testCase01-RegisterUser.spec.ts --project=chromium` à la commande.
 - Copier `.env.example` vers `.env`, puis définir `ENV` et `<ENV>_BASE_URL` pour chaque environnement. `PROD` est utilisé par défaut.
 
 ## Exemples tirés du projet

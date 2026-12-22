@@ -7,7 +7,7 @@ import { NavigationPage } from '../pages/navigation-page';
 import { bloquer_publicites } from '../support/ad-blocker';
 import { verifier_affichage, verifier_element_visible, verifier_url } from '../utils/verifications';
 
-test('TEST-6 - formulaire Contact Us', async ({ page }) => {
+test('@TEST-6.1 - formulaire Contact Us', async ({ page }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);

@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { un_nouveau_compte } from '../data/accounts';
+import { un_nouveau_compte } from '../data/db_accounts';
 import { ConsentPage } from '../pages/consent-page';
 import { HomePage } from '../pages/home-page';
 import { NavigationPage } from '../pages/navigation-page';
@@ -8,7 +8,7 @@ import { bloquer_publicites } from '../support/ad-blocker';
 import { AutomationExerciseApi } from '../support/api-client';
 import { verifier_affichage, verifier_element_visible, verifier_reponse_api } from '../utils/verifications';
 
-test('TEST-5 - inscription avec un email déjà existant', async ({ page, request }) => {
+test('@TEST-5.1 - inscription avec un email déjà existant', async ({ page, request }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);

@@ -4,11 +4,11 @@ import { ConsentPage } from '../pages/consent-page';
 import { HomePage } from '../pages/home-page';
 import { NavigationPage } from '../pages/navigation-page';
 import { SignupPage } from '../pages/signup-page';
-import { un_nouveau_compte } from '../data/accounts';
+import { un_nouveau_compte } from '../data/db_accounts';
 import { bloquer_publicites } from '../support/ad-blocker';
 import { verifier_affichage, verifier_element_visible, verifier_message_champ_obligatoire } from '../utils/verifications';
 
-test('TEST-1 - création et suppression d’un compte', async ({ page }) => {
+test('@TEST-1.1 - création et suppression d’un compte', async ({ page }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);
@@ -71,7 +71,7 @@ test('TEST-1 - création et suppression d’un compte', async ({ page }) => {
   await verifier_element_visible(navigationPage.lienConnexion);
 });
 
-test('TEST-2 - validation du mot de passe obligatoire', async ({ page }) => {
+test('@TEST-1.2 - validation du mot de passe obligatoire', async ({ page }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);
@@ -118,7 +118,7 @@ test('TEST-2 - validation du mot de passe obligatoire', async ({ page }) => {
   await verifier_element_visible(signupPage.titreCompteCree);
 });
 
-test('TEST-3 - création avec les champs obligatoires uniquement', async ({ page }) => {
+test('@TEST-1.3 - création avec les champs obligatoires uniquement', async ({ page }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);

@@ -5,8 +5,8 @@ import { NavigationPage } from '../pages/navigation-page';
 import { bloquer_publicites } from '../support/ad-blocker';
 import { verifier_affichage, verifier_url } from '../utils/verifications';
 
-test.describe('TEST-INITIAL - navigation principale', () => {
-  test('TEST-INITIAL - navigation principale', async ({ page }) => {
+test.describe('Navigation principale', () => {
+  test('@TEST-INITIAL.1 - navigation principale', async ({ page }) => {
     await bloquer_publicites(page);
     const consentPage = new ConsentPage(page);
     const homePage = new HomePage(page);

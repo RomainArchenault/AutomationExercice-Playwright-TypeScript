@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import type { AccountData } from '../data/accounts';
+import type { AccountData } from '../data/db_accounts';
 
 export type ChampObligatoire = {
   locator: Locator;

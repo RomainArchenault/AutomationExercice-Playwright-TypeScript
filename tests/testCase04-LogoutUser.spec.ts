@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { un_nouveau_compte } from '../data/accounts';
+import { un_nouveau_compte } from '../data/db_accounts';
 import { AccountPage } from '../pages/account-page';
 import { ConsentPage } from '../pages/consent-page';
 import { HomePage } from '../pages/home-page';
@@ -9,7 +9,7 @@ import { bloquer_publicites } from '../support/ad-blocker';
 import { AutomationExerciseApi } from '../support/api-client';
 import { verifier_affichage, verifier_element_visible, verifier_reponse_api, verifier_url } from '../utils/verifications';
 
-test('TEST-4 - déconnexion utilisateur', async ({ page, request }) => {
+test('@TEST-4.1 - déconnexion utilisateur', async ({ page, request }) => {
   await bloquer_publicites(page);
   const consentPage = new ConsentPage(page);
   const homePage = new HomePage(page);
