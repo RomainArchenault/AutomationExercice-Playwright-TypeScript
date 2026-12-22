@@ -1,87 +1,113 @@
-# AGENTS.md
+# CLAUDE.md — consignes du projet
 
 ## Projet
-Ce dépôt est un projet Playwright de tests E2E pour un site e-commerce. L’objectif est de tester les parcours utilisateur réels (catalogue, connexion, panier, commande) avec des page objects et des fixtures personnalisées.
+- Langage : TypeScript, framework Playwright Test.
+- Lancer tous les tests : `npx playwright test`.
+- Lancer un test : `npx playwright test tests/produit.spec.ts`.
 
-## Structure principale
-- `tests/` : fichiers de tests Playwright (`*.spec.ts`)
-- `support/fixtures.ts` : fixture Playwright personnalisée qui exporte `test` et expose les page objects
-- `support/pages-objects/` : classes de page object, nommées en kebab-case
-- `support/workflows/` : workflows multi-étapes regroupant plusieurs pages
-- `playwright.config.ts` : configuration Playwright (baseURL, browsers, locale FR)
-- `package.json` : scripts et dépendances
+## Structure
+- `pages/BasePage.ts` : gestes techniques communs `cliquer()`, `saisir()`, `choisir()`.
+- `pages/<Ecran>Page.ts` : une page par écran (`LoginPage`, `AccueilPage`, `ProduitPage`), hérite de `BasePage`.
+- `utils/verifications.ts` : fonctions `verifier_...()` qui encapsulent `expect()`.
+- `data/jdd_<objet_métier>.ts` : type de l'objet métier et fonction qui fournit les données (ex. `jdd_produits.ts`).
+- `tests/login.setup.ts` : connexion unique avant tous les tests, sauvegarde la session.
+- `tests/*.spec.ts` : scénarios de test.
+- `playwright/.auth/` : session sauvegardée par `login.setup.ts`. Non versionné.
+- `playwright.config.ts` : projet `setup`, puis projet `chromium` qui en dépend et réutilise la session.
 
-## Règles de contribution
+## Pages
+- Une page par écran, dans `pages/`, qui hérite de `BasePage`.
+- Chaque locator est déclaré une seule fois, en `readonly` dans le constructeur.
+- Un locator qui dépend d'une valeur est une méthode qui renvoie un `Locator` (ex. `lignesResultat(texte)`).
+- Une méthode par action du testeur, en snake_case, nommée comme dans le scénario (ex. `renseigner_le_libelle()`).
+- Une méthode par opération complète, qui enchaîne les actions (ex. `se_connecter()`, `creer()`).
+- Les actions passent par `cliquer()`, `saisir()`, `choisir()` de `BasePage` : jamais `click()`, `fill()`, `selectOption()` dans une page.
+- Aucune vérification fonctionnelle dans les pages : pas d'`expect()`, pas d'appel à `utils/verifications.ts`.
+- `BasePage` ne fait que des vérifications techniques (élément actif, valeur saisie).
+- Les listes sont des Select2 : utiliser `choisir()`, jamais `selectOption()`.
 
-### 1. Utiliser les fixtures centralisées
-Toujours faire passer les objets par la fixture `test` exportée depuis `support/fixtures.ts`.
-Exemple :
+## Locators
+- Le locator porte une référence métier : le libellé que voit le testeur.
+- Ordre de priorité :
+  1. `getByRole()` avec le nom affiché.
+  2. `getByPlaceholder()` / `getByLabel()`.
+  3. `getByText()`.
+  4. ligne du tableau par son libellé, puis le champ qu'elle contient (les champs n'ont pas de `<label>`).
+  5. attribut métier (`input[name="search_ref"]`), avec un commentaire qui le justifie.
+  6. le locator doit être unique.
+  7. En dernier recours : XPath, il faut utiliser un objet voisin avec la valeur métier si possible.
+- Interdit : position (`nth()`, `first()`, `last()`).
+- Interdit : classes de style CSS.
+- Préférer `exact: true` quand le libellé existe ailleurs dans la page.
 
-import { test } from '../support/fixtures';
+## Tests
+- Un test contient uniquement le scénario : appels aux méthodes des pages et aux fonctions de `utils/verifications.ts`.
+- Le projet s'exécute en mode headless par défaut (`headless: true` dans `playwright.config.ts`). Pour choisir ce réglage pour un scénario précis, placer son test dans un `test.describe()` dédié et appeler `test.use({ headless: true })` dans ce bloc, avant le test. Remplacer `true` par `false` pour exécuter ce scénario avec interface ; `test.use()` ne se configure pas directement dans l'appel à `test()`.
+- Exemple de réglage headless par scénario :
+  ```ts
+  test.describe('TEST-EXAMPLE - chargement de la page d’accueil', () => {
+    test.use({ headless: true });
+    test('TEST-EXAMPLE - chargement de la page d’accueil', async ({ page }) => {
+      // Scénario
+    });
+  });
+  ```
+- Aucun locator dans un test.
+- Aucun `expect()` direct dans un test.
+- Aucun `click()`, `fill()`, `goto()` dans un test.
+- Commentaires d'étapes repris du scénario manuel (`// Étape 2 : ...`, `// → résultat attendu`).
+- Nom du test : `<ID> - <titre du scénario>` (ex. `DOLI-PRD-1 - Créer un produit en vente`).
+- Pas de connexion dans un test : la session vient de `login.setup.ts`.
 
-test('login ok', async ({ loginPage, productPage }) => {
-  await productPage.openCatalogue();
-  await productPage.openLoginPage();
-  await loginPage.fillEmail('ra01@test.test');
-  await loginPage.fillPassword('ra01@test.test');
-  await loginPage.submitLogin();
-});
+## Données
+- Jeux de données dans `data/jdd_<objet_métier>.ts` : un type + une fonction (ex. `unNouveauProduit()`).
+- Valeurs uniques à chaque exécution (ex. référence `TEST-PRD-<horodatage>`).
+- Aucune valeur métier en dur dans un test : la lire dans l'objet du jeu de données.
+- Identifiants uniquement dans `.env`, jamais en clair dans le code, jamais dans un jeu de données.
 
-### 2. Préférer les page objects
-Les interactions utilisateur doivent être encapsulées dans des méthodes de page object.
-- Les sélecteurs doivent rester dans les classes page object
-- Les dialogues de consentement peuvent être dans une iframe : les rechercher via les frames dans le page object concerné, jamais directement dans le test
-- Les tests doivent rester lisibles, pas techniques
-- Une ligne = une action ou une vérification, quand c’est possible
+## Attentes
+- Aucune attente fixe : jamais `waitForTimeout()`.
+- Utiliser les assertions web-first (`toBeVisible()`, `toContainText()`...) : jamais `isVisible()` suivi d'un test.
 
-### 3. Nommer les fichiers de façon cohérente
-Privilégier le style kebab-case pour les page objects :
-- `login-page.ts`
-- `product-page.ts`
-- `title-page.ts`
-- `basket-page.ts`
+## Méthode de travail
+- Avancer par petits pas : un changement à la fois.
+- Lancer le test modifié après chaque changement.
+- Ne jamais affaiblir une assertion pour faire passer un test.
+- Ne jamais supprimer ni modifier des données existantes de l'application.
+- En cas de doute, poser une question avant d'agir.
 
-### 4. Gérer les variantes de langue
-Le site supporte le français et l’anglais. Les assertions doivent être tolérantes à ces variantes quand c’est pertinent.
-Exemple :
-- `Compte|Account`
-- `Panier|Basket`
-- `Ajouter au panier|Add to basket`
-- `Tous les produits|All products`
-
-### 5. Garder les tests lisibles et maintenance-friendly
-- Un test doit montrer l’ordre du parcours
-- Les validations de succès/erreur doivent être décrites en méthodes explicites
-- Éviter les sélecteurs trop fragiles ou les assertions trop dépendantes du DOM interne
-
-### 6. C[text](about:blank#blocked)ommentaires simples et efficaces
-- Ajouter des commentaires courts, utiles et en français
-- Expliquer le but d’un bloc sans répéter le code
-- Préférer un commentaire clair à une explication trop longue
-- Les commentaires doivent aider la lecture, pas la surcharger
-- Les tests peuvent ajouter de courts commentaires en français pour expliquer les grandes étapes du parcours, sans décrire chaque ligne
+## Variantes de langue
+- Les assertions doivent être tolérantes aux variantes pertinentes : `Compte|Account`, `Panier|Basket`, `Ajouter au panier|Add to basket`, `Tous les produits|All products`.
 
 ## Scripts utiles
-- `npm test` : compile TypeScript, lance ESLint, puis exécute Playwright
-- `npx playwright test` : exécution directe des tests Playwright
-- `npx playwright test tests/loginV2.spec.ts --project=chromium` : ciblage d’un fichier et d’un navigateur
+- `npx playwright test` : exécution directe de tous les tests Playwright.
+- `npx playwright test tests/produit.spec.ts --project=chromium` : ciblage d'un fichier et d'un navigateur.
+- Copier `.env.example` vers `.env`, puis définir `ENV` et `<ENV>_BASE_URL` pour chaque environnement. `PROD` est utilisé par défaut.
 
-## Conventions de code
-- Les classes de page objects экспортent des méthodes publiques nommées comme des actions métier
-- Les méthodes de vérification commencent généralement par `expect...`
-- Les méthodes d’action commencent par `open...`, `fill...`, `submit...`, `click...`, etc.
-- Les fixtures déclarent des objets typés dans `support/fixtures.ts`
+## Exemples tirés du projet
 
-## Bonnes pratiques
-- Ne pas mélanger logique de navigation, logique de validation et logique métier dans le test
-- Fermer explicitement la page à la fin du test avec un hook `afterEach` pour que la fenêtre se ferme aussi après un échec ; laisser Playwright fermer le contexte et le navigateur à la fin de leur cycle de vie, et ne pas appeler `browser.close()` dans les tests, car le navigateur est partagé entre les tests du worker
-- Créer un page object dédié si une section possède des sélecteurs propres
-- Reutiliser les workflows pour les scénarios multi-pages
-- Quand un test dépend d’un compte, utiliser les credentials de fixture au lieu d’écrire des valeurs dupliquées
+Test (`tests/produit.spec.ts`) :
+```ts
+const nouveauProduit = unNouveauProduit();
+await produit.aller_au_nouveau_produit();
+await verifier_l_affichage(produit.titreNouveauProduit);
+await produit.creer(nouveauProduit);
+await verifier_l_affichage(produit.refFiche(nouveauProduit.reference));
+```
 
-## À retenir pour les agents
-Lors de la modification du projet :
-1. lire les page objects existants avant de créer de nouveaux sélecteurs ;
-2. réutiliser le patron fixture + page object ;
-3. garder les tests lisibles et alignés sur le parcours utilisateur ;
-4. vérifier le fichier concerné avec la commande de test la plus ciblée possible.
+Page (`pages/LoginPage.ts`) :
+```ts
+export class LoginPage extends BasePage {
+  readonly champIdentifiant: Locator;
+  constructor(page: Page) { super(page); this.champIdentifiant = page.getByPlaceholder('Identifiant'); }
+  async renseigner_l_identifiant(identifiant: string) { await this.saisir(this.champIdentifiant, identifiant); }
+}
+```
+
+Jeu de données (`data/db_produits.ts`) :
+```ts
+export type Produit = { reference: string; libelle: string; prix: string; etat: string };
+export function unNouveauProduit(): Produit {
+  return { reference: `TEST-PRD-${horodatageUnique()}`, libelle: 'Clavier sans fil', prix: '49,90', etat: 'En vente' };
+}
+```

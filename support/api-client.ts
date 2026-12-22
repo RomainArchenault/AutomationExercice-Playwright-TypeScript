@@ -1,8 +1,9 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { environmentConfig } from './environment';
 
 export type FormFields = Record<string, string>;
 
-const apiBaseUrl = 'https://www.automationexercise.com/api';
+const apiBaseUrl = environmentConfig.apiBaseURL;
 
 export class AutomationExerciseApi {
   constructor(private readonly request: APIRequestContext) {}
