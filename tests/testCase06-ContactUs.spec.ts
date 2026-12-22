@@ -5,7 +5,13 @@ import { ContactPage } from '../pages/contact-page';
 import { HomePage } from '../pages/home-page';
 import { NavigationPage } from '../pages/navigation-page';
 import { bloquer_publicites } from '../support/ad-blocker';
-import { verifier_affichage, verifier_element_visible, verifier_url } from '../utils/verifications';
+import {
+  verifier_affichage,
+  verifier_element_cache,
+  verifier_element_visible,
+  verifier_message_validation,
+  verifier_url,
+} from '../utils/verifications';
 
 test('@TEST-6.1 - formulaire Contact Us', async ({ page }) => {
   await bloquer_publicites(page);
@@ -52,6 +58,98 @@ test('@TEST-6.1 - formulaire Contact Us', async ({ page }) => {
   await navigationPage.ouvrir_l_accueil();
   await consentPage.fermer_si_present();
   await verifier_url(page, /\/?.*automationexercise\.com\/?(?:#.*)?$/);
+});
+
+test('@TEST-6.2 - champs obligatoires du formulaire Contact Us', async ({ page }) => {
+  await bloquer_publicites(page);
+  const consentPage = new ConsentPage(page);
+  const homePage = new HomePage(page);
+  const navigationPage = new NavigationPage(page);
+  const contactPage = new ContactPage(page);
+
+  await homePage.ouvrir();
+  await consentPage.fermer_si_present();
+  await navigationPage.ouvrir_contact();
+  await consentPage.fermer_si_present();
+  await verifier_element_visible(contactPage.titreGetInTouch);
+
+  // Étape : soumettre un formulaire vide
+  await contactPage.soumettre();
+  await verifier_url(page, /contact_us/);
+  await verifier_element_cache(contactPage.messageSucces);
+});
+
+test('@TEST-6.3 - adresse email invalide dans le formulaire Contact Us', async ({ page }) => {
+  await bloquer_publicites(page);
+  const consentPage = new ConsentPage(page);
+  const homePage = new HomePage(page);
+  const navigationPage = new NavigationPage(page);
+  const contactPage = new ContactPage(page);
+
+  await homePage.ouvrir();
+  await consentPage.fermer_si_present();
+  await navigationPage.ouvrir_contact();
+  await consentPage.fermer_si_present();
+
+  await contactPage.remplir_formulaire(
+    'Test User',
+    'adresse-invalide',
+    'Test Subject',
+    'This is a test message for the contact form.',
+  );
+
+  // Étape : soumettre une adresse email invalide
+  await contactPage.soumettre();
+  await verifier_message_validation(
+    contactPage.champEmail,
+    page,
+    /@|email|e-mail|adresse/i,
+  );
+  await verifier_element_cache(contactPage.messageSucces);
+});
+
+test('@TEST-6.4 - refuser le dialogue de confirmation du formulaire Contact Us', async ({ page }) => {
+  await bloquer_publicites(page);
+  const consentPage = new ConsentPage(page);
+  const homePage = new HomePage(page);
+  const navigationPage = new NavigationPage(page);
+  const contactPage = new ContactPage(page);
+
+  await homePage.ouvrir();
+  await consentPage.fermer_si_present();
+  await navigationPage.ouvrir_contact();
+  await consentPage.fermer_si_present();
+
+  await contactPage.remplir_formulaire(
+    'Test User',
+    'test@example.com',
+    'Test Subject',
+    'This is a test message for the contact form.',
+  );
+
+  // Étape : soumettre puis refuser le dialogue « Press OK to proceed! »
+  await contactPage.soumettre_en_refusant_dialogue();
+
+  await verifier_url(page, /contact_us/);
+  await verifier_element_cache(contactPage.messageSucces);
+});
+
+test('@TEST-6.5 - soumettre un formulaire vide', async ({ page }) => {
+  await bloquer_publicites(page);
+  const consentPage = new ConsentPage(page);
+  const homePage = new HomePage(page);
+  const navigationPage = new NavigationPage(page);
+  const contactPage = new ContactPage(page);
+
+  await homePage.ouvrir();
+  await consentPage.fermer_si_present();
+  await navigationPage.ouvrir_contact();
+  await consentPage.fermer_si_present();
+
+  // Étape : soumettre un formulaire vide
+  await contactPage.soumettre();
+  await verifier_url(page, /contact_us/);
+  await verifier_element_cache(contactPage.messageSucces);
 });
 
 test.afterEach(async ({ page }) => {

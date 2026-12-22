@@ -66,3 +66,21 @@ export async function verifier_champs_obligatoires(page: Page, locators: Locator
     await verifier_message_champ_obligatoire(locator, page);
   }
 }
+
+export async function verifier_message_validation(
+  locator: Locator,
+  page: Page,
+  pattern: RegExp,
+): Promise<void> {
+  const validationMessage = () =>
+    locator.evaluate((element: HTMLInputElement | HTMLTextAreaElement) => element.validationMessage);
+
+  await expect.poll(validationMessage).toMatch(pattern);
+  await expect(page).toHaveURL(/contact_us/);
+}
+
+export async function verifier_elements_requis(locators: Locator[]): Promise<void> {
+  for (const locator of locators) {
+    await expect(locator).toHaveJSProperty('required', true);
+  }
+}
