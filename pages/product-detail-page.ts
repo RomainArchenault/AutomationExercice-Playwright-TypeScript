@@ -11,12 +11,12 @@ export class ProductDetailPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    const info = page.locator('.product-information');
-    this.nomProduit = info.locator('h2').first();
-    this.categorie = info.locator('p').filter({ hasText: 'Category:' }).first();
-    this.prix = info.locator('span span').first();
-    this.disponibilite = info.locator('p').filter({ hasText: 'Availability:' }).first();
-    this.condition = info.locator('p').filter({ hasText: 'Condition:' }).first();
-    this.marque = info.locator('p').filter({ hasText: 'Brand:' }).first();
+    const categorie = page.getByText(/^Category:/);
+    this.nomProduit = categorie.locator('xpath=preceding-sibling::h2');
+    this.categorie = categorie;
+    this.prix = page.getByText(/^Rs\./);
+    this.disponibilite = page.getByText(/^Availability:/);
+    this.condition = page.getByText(/^Condition:/);
+    this.marque = page.getByText(/^Brand:/);
   }
 }

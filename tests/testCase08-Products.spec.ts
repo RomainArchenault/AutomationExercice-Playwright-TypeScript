@@ -4,6 +4,7 @@ import { HomePage } from '../pages/home-page';
 import { NavigationPage } from '../pages/navigation-page';
 import { ProductDetailPage } from '../pages/product-detail-page';
 import { ProductsPage } from '../pages/products-page';
+import { un_produit_de_test } from '../data/jdd_produits';
 import { bloquer_publicites } from '../support/ad-blocker';
 import {
   verifier_affichage,
@@ -18,6 +19,7 @@ test('@TEST-8.1 - vérifier tous les produits et la page détail produit', async
   const navigationPage = new NavigationPage(page);
   const productsPage = new ProductsPage(page);
   const productDetailPage = new ProductDetailPage(page);
+  const produit = un_produit_de_test();
 
   // Étape 1 : lancer le navigateur (pris en charge par Playwright)
   // Étape 2 : naviguer vers la page d’accueil
@@ -36,10 +38,10 @@ test('@TEST-8.1 - vérifier tous les produits et la page détail produit', async
   await verifier_element_visible(productsPage.titreTousLesProduits);
 
   // → résultat attendu : la liste des produits est visible
-  await productsPage.verifier_liste_visible();
+  await productsPage.verifier_liste_visible(produit.nom);
 
-  // Étape 7 : cliquer sur « View Product » du premier produit
-  await productsPage.voir_premier_produit();
+  // Étape 7 : cliquer sur « View Product » du produit choisi
+  await productsPage.voir_produit(produit.nom);
 
   // → résultat attendu : la page détail produit est affichée
   await verifier_url(page, /\/product_details\/\d+/);
