@@ -19,7 +19,7 @@ export class NavigationPage extends BasePage {
     this.lienProduits = page.getByRole('link', { name: /Products/ });
     this.lienPanier = page.getByRole('banner').getByRole('link', { name: /Cart/ });
     this.lienConnexion = page.getByRole('link', { name: /Signup \/ Login/ });
-    this.lienCasDeTest = page.getByRole('link', { name: /Test Cases/ });
+    this.lienCasDeTest = page.locator('#header').getByRole('link', { name: /Test Cases/ });
     this.lienApi = page.getByRole('link', { name: /API Testing/ });
     this.lienTutorielsVideo = page.getByRole('link', { name: /Video Tutorials/ });
     this.lienContact = page.getByRole('link', { name: /Contact us/i });

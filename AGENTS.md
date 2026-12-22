@@ -1,4 +1,4 @@
-# CLAUDE.md — consignes du projet
+# Consignes du projet
 
 ## Projet
 - Langage : TypeScript, framework Playwright Test.
@@ -88,6 +88,14 @@
 - Pour combiner un tag avec un fichier ou un navigateur, ajouter par exemple `tests/testCase01-RegisterUser.spec.ts --project=chromium` à la commande.
 - Copier `.env.example` vers `.env`, puis définir `ENV` et `<ENV>_BASE_URL` pour chaque environnement. `PROD` est utilisé par défaut.
 
+## Exécution des tests
+- Le nombre d'exécutions simultanées doit rester limité à **1** dans `playwright.config.ts` (`workers: 1`).
+  - Justification : le site `automationexercise.com` renvoie parfois une erreur « This website is under heavy load (queue full) » lorsque plusieurs tests envoient trop de requêtes en parallèle. L'exécution séquentielle évite cette surcharge applicative et stabilise les résultats.
+  - Ne pas augmenter ni contourner cette limite sans validation préalable.
+- Chaque test doit être exécuté au maximum **3 fois** au total : l'exécution initiale, puis 2 nouvelles tentatives (`retries: 2`).
+  - Justification : les problèmes transitoires du site distant peuvent disparaître lors d'une nouvelle exécution. Le nombre de 3 exécutions limite les faux échecs sans masquer durablement une panne ou une régression réelle.
+  - Après 3 échecs consécutifs, le test est considéré en erreur. Ne pas augmenter davantage les tentatives ni affaiblir une assertion pour faire passer le test.
+
 ## Exemples tirés du projet
 
 Test (`tests/produit.spec.ts`) :
@@ -115,3 +123,11 @@ export function unNouveauProduit(): Produit {
   return { reference: `TEST-PRD-${horodatageUnique()}`, libelle: 'Clavier sans fil', prix: '49,90', etat: 'En vente' };
 }
 ```
+
+# Les tests et cas de tests
+Les tests à réaliser sont décrits ici : https://www.automationexercise.com/test_cases
+D'autres cas de tests ont été ajoutées afin d'améliorer la qualité du jeu de test
+Quelques exemples d'autres cas de tests :
+- pour les formulaires, vérifier que chaque champs identifié comme obligatoire est bien bloquant pour la valdiation si vide
+- pour les étapes ou pop up, vérifier que les boutons "Annuler"/"Cancel", bouton fermer pop-up et autres boutons type "retour" fonctionnent
+- aspect sécurité, pour les pages accessibles via des identifiants, s'assurer qu'ils ne sont pas accessibles avec les url ou via clic chemin précédent après déconnexion
